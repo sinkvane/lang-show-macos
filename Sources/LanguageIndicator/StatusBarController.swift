@@ -27,7 +27,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(quitItem)
         statusItem.menu = menu
 
-        updateLanguageCode(LanguageMapper.fallbackCode)
+        updateLanguageCode("??")
         updateLaunchAtLoginState()
     }
 

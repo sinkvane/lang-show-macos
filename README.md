@@ -63,25 +63,13 @@ xattr -dr com.apple.quarantine /Applications/LanguageIndicator.app
 
 Автозапуск доступен только для собранного `LanguageIndicator.app`, а не при запуске через `swift run`.
 
-### Как добавить, удалить или переименовать раскладку
+### Раскладки
 
-Все обозначения находятся в одном словаре: [Sources/LanguageIndicator/LanguageMapper.swift](Sources/LanguageIndicator/LanguageMapper.swift), в `codesByLanguageCode`.
+Приложение само получает все установленные keyboard Input Sources через системный Text Input Services API. Для каждого источника macOS передаёт Locale-язык, из которого автоматически получается двухбуквенная метка (`EN`, `RU`, `DE`, `ZH` и т. д.); варианты раскладок одного языка тоже распознаются автоматически.
 
-```swift
-private static let codesByLanguageCode: [String: String] = [
-    "en": "EN",
-    "ru": "RU"
-]
-```
+Добавление, удаление или изменение порядка раскладок в настройках macOS не требует пересборки или перезапуска: список обновляется по системному уведомлению `kTISNotifyEnabledKeyboardInputSourcesChanged` и при каждом переключении активной раскладки.
 
-- Добавить язык: добавьте строку, например `"de": "DE"` для немецкого, `"fr": "FR"` для французского, `"sr": "SR"` для сербского или `"kk": "KZ"` для казахского.
-- Удалить язык: удалите соответствующую строку. Для нераспознанной раскладки будет показано значение `fallbackCode`.
-- Изменить надпись в строке меню: поменяйте значение справа. Например, `"ru": "RU-RU"` покажет `RU-RU` вместо `RU`.
-- Изменить обозначение для неизвестной раскладки: поменяйте `static let fallbackCode = "EN"` в том же файле.
-
-macOS передаёт приложению языковой код активного Input Source, поэтому поддерживаются варианты раскладок одного языка, например Russian–PC/Win.
-
-После изменения словаря пересоберите приложение командой `./build.sh` или образ командой `./package.sh`.
+Небольшой fallback-словарь в [InputSourceManager.swift](Sources/LanguageIndicator/InputSourceManager.swift) используется только если источник не сообщает корректный Locale-язык (например, для `U.S.`, `ABC` или `Russian`). В будущем туда можно добавить пользовательские псевдонимы, не меняя UI или мониторинг переключений.
 
 Чтобы не видеть два индикатора, после проверки приложения отключите системное меню ввода в настройках клавиатуры macOS.
 
@@ -140,23 +128,13 @@ Click `EN` or `RU` in the menu bar and choose `Автозапуск` (Launch at 
 
 Launch at login requires the built `LanguageIndicator.app`; it is unavailable when running with `swift run`.
 
-### Add, remove, or rename a language label
+### Keyboard layouts
 
-All language labels are in one dictionary: [Sources/LanguageIndicator/LanguageMapper.swift](Sources/LanguageIndicator/LanguageMapper.swift), `codesByLanguageCode`.
+The app obtains every installed keyboard Input Source from the system Text Input Services API. It derives the two-letter menu-bar label (`EN`, `RU`, `DE`, `ZH`, and so on) from the source Locale language, so layout variants are recognised automatically.
 
-```swift
-private static let codesByLanguageCode: [String: String] = [
-    "en": "EN",
-    "ru": "RU"
-]
-```
+Adding, removing, or reordering layouts in macOS Settings needs neither a rebuild nor a restart. The list refreshes through the system `kTISNotifyEnabledKeyboardInputSourcesChanged` notification and whenever the active layout changes.
 
-- Add a language by adding an entry, such as `"de": "DE"`, `"fr": "FR"`, `"sr": "SR"`, or `"kk": "KZ"`.
-- Remove a language by removing its entry. Unmapped layouts show `fallbackCode`.
-- Change a Menu Bar label by changing the value on the right, for example `"ru": "RU-RU"`.
-- Change the fallback label by editing `static let fallbackCode = "EN"` in the same file.
-
-macOS supplies the active Input Source language code, so layout variants such as Russian–PC/Win are recognised as Russian. Rebuild with `./build.sh`, or recreate the installer with `./package.sh`, after changing the dictionary.
+The small fallback dictionary in [InputSourceManager.swift](Sources/LanguageIndicator/InputSourceManager.swift) is used only when a source does not supply a usable Locale language (for example, `U.S.`, `ABC`, or `Russian`). It is the future extension point for user-defined aliases; the UI and layout monitoring do not need changes.
 
 Disable the standard macOS input menu in Keyboard settings after confirming the app works, so only one layout indicator is shown.
 
