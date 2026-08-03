@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+LanguageIndicator.app/
+LanguageIndicator.dmg
+Resources/AppIcon.png
+Resources/AppIcon.iconset/
