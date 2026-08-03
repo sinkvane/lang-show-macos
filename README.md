@@ -1,5 +1,9 @@
 # Language Indicator / Индикатор раскладки
 
+<img src="docs/app-icon.png" width="160" alt="Language Indicator icon">
+
+[Русский](#русский) · [English](#english)
+
 Minimal native macOS menu-bar app that displays the active keyboard layout as text, for example `EN` or `RU`. It has no windows and no Dock icon.
 
 Нативное приложение для строки меню macOS. Показывает текущую раскладку текстом, например `EN` или `RU`. Окон и иконки в Dock нет.
